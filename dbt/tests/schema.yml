@@ -1,0 +1,273 @@
+version: 2
+
+sources:
+  - name: raw
+    description: "Raw social media engagement data"
+    tables:
+      - name: social_media_engagement
+        description: "Raw social media engagement data from CSV"
+        columns:
+          - name: post_id
+            description: "Unique identifier for each post"
+            tests:
+              - not_null
+              - unique
+          - name: user_id
+            description: "Unique identifier for each user"
+            tests:
+              - not_null
+          - name: timestamp
+            description: "Timestamp when the post was created"
+            tests:
+              - not_null
+          - name: platform
+            description: "Social media platform"
+            tests:
+              - not_null
+              - accepted_values:
+                  values: ['Instagram', 'Twitter', 'Reddit', 'YouTube', 'Facebook']
+          - name: sentiment_score
+            description: "Sentiment score between -1 and 1"
+            tests:
+              - not_null
+          - name: engagement_rate
+            description: "Engagement rate as a decimal"
+            tests:
+              - not_null
+
+models:
+  - name: stg_social_media_engagement
+    description: "Staged social media engagement data"
+    columns:
+      - name: post_id
+        description: "Unique identifier for each post"
+        tests:
+          - not_null
+          - unique
+      - name: user_id
+        description: "Unique identifier for each user"
+        tests:
+          - not_null
+      - name: timestamp
+        description: "Timestamp when the post was created"
+        tests:
+          - not_null
+      - name: platform
+        description: "Social media platform"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Instagram', 'Twitter', 'Reddit', 'YouTube', 'Facebook']
+      - name: engagement_rate
+        description: "Engagement rate as a decimal"
+        tests:
+          - not_null
+      - name: sentiment_score
+        description: "Sentiment score between -1 and 1"
+        tests:
+          - not_null
+      - name: total_engagement
+        description: "Total engagement (likes + shares + comments)"
+        tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: 0
+              inclusive: true
+
+  - name: stg_users
+    description: "Staged user dimension data"
+    columns:
+      - name: user_id
+        description: "Unique identifier for each user"
+        tests:
+          - not_null
+          - unique
+      - name: total_posts
+        description: "Total number of posts by user"
+        tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: 1
+              inclusive: true
+      - name: avg_engagement_rate
+        description: "Average engagement rate for user"
+        tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: 0
+              max_value: 1
+              inclusive: true
+
+  - name: stg_hashtags
+    description: "Staged hashtag dimension data"
+    columns:
+      - name: hashtag
+        description: "Hashtag text"
+        tests:
+          - not_null
+          - unique
+      - name: usage_count
+        description: "Number of times hashtag was used"
+        tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: 1
+              inclusive: true
+      - name: avg_engagement_rate
+        description: "Average engagement rate for hashtag"
+        tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: 0
+              max_value: 1
+              inclusive: true
+
+  - name: fact_posts
+    description: "Fact table for social media posts"
+    columns:
+      - name: post_id
+        description: "Unique identifier for each post"
+        tests:
+          - not_null
+          - unique
+      - name: user_id
+        description: "Unique identifier for each user"
+        tests:
+          - not_null
+      - name: timestamp
+        description: "Timestamp when the post was created"
+        tests:
+          - not_null
+      - name: platform
+        description: "Social media platform"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Instagram', 'Twitter', 'Reddit', 'YouTube', 'Facebook']
+      - name: engagement_rate
+        description: "Engagement rate as a decimal"
+        tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: 0
+              max_value: 1
+              inclusive: true
+      - name: sentiment_score
+        description: "Sentiment score between -1 and 1"
+        tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: -1
+              max_value: 1
+              inclusive: true
+      - name: likes_count
+        description: "Number of likes"
+        tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: 0
+              inclusive: true
+      - name: shares_count
+        description: "Number of shares"
+        tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: 0
+              inclusive: true
+      - name: comments_count
+        description: "Number of comments"
+        tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: 0
+              inclusive: true
+      - name: impressions
+        description: "Number of impressions"
+        tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: 0
+              inclusive: true
+
+  - name: dim_users
+    description: "User dimension table"
+    columns:
+      - name: user_id
+        description: "Unique identifier for each user"
+        tests:
+          - not_null
+          - unique
+      - name: total_posts
+        description: "Total number of posts by user"
+        tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: 1
+              inclusive: true
+      - name: avg_engagement_rate
+        description: "Average engagement rate for user"
+        tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: 0
+              max_value: 1
+              inclusive: true
+
+  - name: dim_hashtags
+    description: "Hashtag dimension table"
+    columns:
+      - name: hashtag
+        description: "Hashtag text"
+        tests:
+          - not_null
+          - unique
+      - name: usage_count
+        description: "Number of times hashtag was used"
+        tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: 1
+              inclusive: true
+
+  - name: daily_engagement_metrics
+    description: "Daily aggregated engagement metrics"
+    columns:
+      - name: post_date
+        description: "Date of the posts"
+        tests:
+          - not_null
+      - name: platform
+        description: "Social media platform"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Instagram', 'Twitter', 'Reddit', 'YouTube', 'Facebook']
+      - name: total_posts
+        description: "Total number of posts"
+        tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: 1
+              inclusive: true
+      - name: unique_users
+        description: "Number of unique users"
+        tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: 1
+              inclusive: true
+      - name: total_engagement
+        description: "Total engagement across all posts"
+        tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: 0
+              inclusive: true
+      - name: avg_engagement_rate
+        description: "Average engagement rate"
+        tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: 0
+              max_value: 1
+              inclusive: true

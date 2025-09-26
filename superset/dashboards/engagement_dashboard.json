@@ -1,0 +1,42 @@
+{
+  "dashboard_title": "Social Media Engagement Dashboard",
+  "description": "Comprehensive dashboard for social media engagement analytics",
+  "charts": [
+    {
+      "chart_title": "Daily Engagement Trends",
+      "chart_type": "line",
+      "sql": "SELECT post_date, SUM(total_engagement) as daily_engagement FROM analytics.daily_engagement_metrics GROUP BY post_date ORDER BY post_date",
+      "description": "Daily engagement trends over time"
+    },
+    {
+      "chart_title": "Engagement by Platform",
+      "chart_type": "bar",
+      "sql": "SELECT platform, AVG(avg_engagement_rate) as avg_engagement FROM analytics.daily_engagement_metrics GROUP BY platform",
+      "description": "Average engagement rate by social media platform"
+    },
+    {
+      "chart_title": "Top Performing Brands",
+      "chart_type": "table",
+      "sql": "SELECT brand_name, COUNT(*) as post_count, AVG(avg_engagement_rate) as avg_engagement FROM analytics.daily_engagement_metrics WHERE brand_name IS NOT NULL GROUP BY brand_name ORDER BY avg_engagement DESC LIMIT 10",
+      "description": "Top 10 brands by engagement rate"
+    },
+    {
+      "chart_title": "Sentiment Distribution",
+      "chart_type": "pie",
+      "sql": "SELECT sentiment_category, COUNT(*) as count FROM analytics.daily_engagement_metrics GROUP BY sentiment_category",
+      "description": "Distribution of sentiment categories"
+    },
+    {
+      "chart_title": "User Activity Levels",
+      "chart_type": "bar",
+      "sql": "SELECT activity_level, COUNT(*) as user_count FROM analytics.dim_users GROUP BY activity_level",
+      "description": "Distribution of user activity levels"
+    },
+    {
+      "chart_title": "Hashtag Performance",
+      "chart_type": "table",
+      "sql": "SELECT hashtag, usage_count, avg_engagement_rate FROM analytics.dim_hashtags ORDER BY usage_count DESC LIMIT 20",
+      "description": "Top 20 hashtags by usage count"
+    }
+  ]
+}
