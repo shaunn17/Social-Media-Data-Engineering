@@ -2,7 +2,7 @@
 
 ## 🎯 Project Overview
 
-This project successfully delivers a comprehensive end-to-end data engineering platform that simulates the work of a Data Foundations team at a company like Sprout Social. The platform processes social media engagement data using entirely free and open-source tools, running locally on Docker.
+This project successfully delivers a comprehensive end-to-end data engineering platform for processing social media engagement data using entirely free and open-source tools, running locally on Docker.
 
 ## ✅ Completed Deliverables
 

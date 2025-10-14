@@ -1,6 +1,6 @@
 # Social Media Engagement Data Platform
 
-A comprehensive end-to-end data engineering project that simulates the work of a Data Foundations team at a company like Sprout Social. This platform processes social media engagement data using free and open-source tools.
+A comprehensive end-to-end data engineering project that processes social media engagement data using free and open-source tools.
 
 ## 🏗️ Architecture Overview
 
